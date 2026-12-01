@@ -1,4 +1,6 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -7,29 +9,63 @@ using SalaoBeleza.Models;
 
 namespace SalaoBeleza.Controllers
 {
+    [Authorize]
     public class AgendamentoController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<Usuario> _userManager;
 
-        public AgendamentoController(ApplicationDbContext context)
+        public AgendamentoController(
+            ApplicationDbContext context,
+            UserManager<Usuario> userManager)
         {
             _context = context;
+            _userManager = userManager;
+        }
+
+        // Verificar se o usuário é administrativo
+        private bool UsuarioAdministrativo()
+        {
+            return User.IsInRole("Administrador") ||
+                   User.IsInRole("Gerente");
         }
 
         // Listar agendamentos
         public async Task<IActionResult> Index()
         {
-            var agendamentos = await _context.Agendamentos
+            var consulta = _context.Agendamentos
                 .Include(a => a.Cliente)
                 .Include(a => a.Profissional)
                 .Include(a => a.Servico)
+                .AsQueryable();
+
+            // Cliente visualiza somente seus agendamentos
+            if (!UsuarioAdministrativo())
+            {
+                var usuario = await _userManager.GetUserAsync(User);
+
+                if (usuario == null)
+                    return Forbid();
+
+                var cliente = await _context.Clientes
+                    .FirstOrDefaultAsync(c => c.UsuarioId == usuario.Id);
+
+                if (cliente == null)
+                    return Forbid();
+
+                consulta = consulta.Where(
+                    a => a.id_cliente == cliente.id_cliente
+                );
+            }
+
+            var agendamentos = await consulta
                 .OrderBy(a => a.data_hora)
                 .ToListAsync();
 
             return View(agendamentos);
         }
 
-        // Abrir formulário de cadastro
+        // Abrir formulário
         public async Task<IActionResult> Create()
         {
             await CarregarListas();
@@ -41,6 +77,71 @@ namespace SalaoBeleza.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Agendamento agendamento)
         {
+            if (!UsuarioAdministrativo())
+            {
+                // Identificar o cliente pela conta autenticada
+                var usuario = await _userManager.GetUserAsync(User);
+
+                if (usuario == null)
+                    return Forbid();
+
+                var cliente = await _context.Clientes
+                    .FirstOrDefaultAsync(c => c.UsuarioId == usuario.Id);
+
+                if (cliente == null)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Sua conta não possui um cadastro de cliente vinculado."
+                    );
+
+                    await CarregarListas(agendamento);
+                    return View(agendamento);
+                }
+
+                // Não confiar em IDs enviados pelo formulário
+                agendamento.id_cliente = cliente.id_cliente;
+
+                // Cliente não escolhe o status
+                agendamento.status = "agendado";
+            }
+
+            // Validar existência do cliente
+            bool clienteExiste = await _context.Clientes
+                .AnyAsync(c => c.id_cliente == agendamento.id_cliente);
+
+            if (!clienteExiste)
+            {
+                ModelState.AddModelError(
+                    "id_cliente",
+                    "Selecione um cliente válido."
+                );
+            }
+
+            // Validar existência do profissional
+            bool profissionalExiste = await _context.Profissionais
+                .AnyAsync(p => p.id_profissional == agendamento.id_profissional);
+
+            if (!profissionalExiste)
+            {
+                ModelState.AddModelError(
+                    "id_profissional",
+                    "Selecione um profissional válido."
+                );
+            }
+
+            // Validar existência do serviço
+            bool servicoExiste = await _context.Servicos
+                .AnyAsync(s => s.id_servico == agendamento.id_servico);
+
+            if (!servicoExiste)
+            {
+                ModelState.AddModelError(
+                    "id_servico",
+                    "Selecione um serviço válido."
+                );
+            }
+
             if (ModelState.IsValid)
             {
                 var conflito = await VerificarConflito(agendamento);
@@ -65,13 +166,15 @@ namespace SalaoBeleza.Controllers
             return View(agendamento);
         }
 
-        // Abrir formulário de edição
+        // Abrir edição: somente Gerente e Administrador
+        [Authorize(Roles = "Administrador,Gerente")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
                 return NotFound();
 
-            var agendamento = await _context.Agendamentos.FindAsync(id);
+            var agendamento = await _context.Agendamentos
+                .FindAsync(id);
 
             if (agendamento == null)
                 return NotFound();
@@ -83,10 +186,31 @@ namespace SalaoBeleza.Controllers
         // Salvar alterações
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Agendamento agendamento)
+        [Authorize(Roles = "Administrador,Gerente")]
+        public async Task<IActionResult> Edit(
+            int id,
+            Agendamento agendamento)
         {
             if (id != agendamento.id_agendamento)
                 return NotFound();
+
+            bool clienteExiste = await _context.Clientes
+                .AnyAsync(c => c.id_cliente == agendamento.id_cliente);
+
+            bool profissionalExiste = await _context.Profissionais
+                .AnyAsync(p => p.id_profissional == agendamento.id_profissional);
+
+            bool servicoExiste = await _context.Servicos
+                .AnyAsync(s => s.id_servico == agendamento.id_servico);
+
+            if (!clienteExiste)
+                ModelState.AddModelError("id_cliente", "Cliente inválido.");
+
+            if (!profissionalExiste)
+                ModelState.AddModelError("id_profissional", "Profissional inválido.");
+
+            if (!servicoExiste)
+                ModelState.AddModelError("id_servico", "Serviço inválido.");
 
             if (ModelState.IsValid)
             {
@@ -104,7 +228,9 @@ namespace SalaoBeleza.Controllers
                 }
                 else
                 {
-                    _context.Entry(agendamento).State = EntityState.Modified;
+                    _context.Entry(agendamento).State =
+                        EntityState.Modified;
+
                     await _context.SaveChangesAsync();
 
                     return RedirectToAction(nameof(Index));
@@ -125,15 +251,35 @@ namespace SalaoBeleza.Controllers
                 .Include(a => a.Cliente)
                 .Include(a => a.Profissional)
                 .Include(a => a.Servico)
-                .FirstOrDefaultAsync(a => a.id_agendamento == id);
+                .FirstOrDefaultAsync(
+                    a => a.id_agendamento == id
+                );
 
             if (agendamento == null)
                 return NotFound();
+
+            if (!UsuarioAdministrativo())
+            {
+                var usuario = await _userManager.GetUserAsync(User);
+
+                if (usuario == null)
+                    return Forbid();
+
+                var pertenceAoCliente = await _context.Clientes
+                    .AnyAsync(c =>
+                        c.UsuarioId == usuario.Id &&
+                        c.id_cliente == agendamento.id_cliente
+                    );
+
+                if (!pertenceAoCliente)
+                    return Forbid();
+            }
 
             return View(agendamento);
         }
 
         // Abrir confirmação de exclusão
+        [Authorize(Roles = "Administrador,Gerente")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -143,7 +289,9 @@ namespace SalaoBeleza.Controllers
                 .Include(a => a.Cliente)
                 .Include(a => a.Profissional)
                 .Include(a => a.Servico)
-                .FirstOrDefaultAsync(a => a.id_agendamento == id);
+                .FirstOrDefaultAsync(
+                    a => a.id_agendamento == id
+                );
 
             if (agendamento == null)
                 return NotFound();
@@ -154,9 +302,11 @@ namespace SalaoBeleza.Controllers
         // Confirmar exclusão
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador,Gerente")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var agendamento = await _context.Agendamentos.FindAsync(id);
+            var agendamento = await _context.Agendamentos
+                .FindAsync(id);
 
             if (agendamento != null)
             {
@@ -167,8 +317,9 @@ namespace SalaoBeleza.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Carregar clientes, profissionais e serviços
-        private async Task CarregarListas(Agendamento? agendamento = null)
+        // Carregar listas dos formulários
+        private async Task CarregarListas(
+            Agendamento? agendamento = null)
         {
             ViewBag.Clientes = new SelectList(
                 await _context.Clientes.ToListAsync(),
@@ -216,7 +367,8 @@ namespace SalaoBeleza.Controllers
                 .ToListAsync();
 
             return agendamentos.Any(a =>
-                inicio < a.data_hora.AddMinutes(a.Servico!.duracao_min) &&
+                a.Servico != null &&
+                inicio < a.data_hora.AddMinutes(a.Servico.duracao_min) &&
                 fim > a.data_hora
             );
         }

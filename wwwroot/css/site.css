@@ -389,3 +389,336 @@ body {
         min-height: auto;
     }
 }
+
+
+
+/* =========================================
+   DON ORTEGA - NOVO VISUAL DOS SERVIÇOS
+========================================= */
+
+.services-section {
+    position: relative;
+    overflow: hidden;
+}
+
+    .services-section::before {
+        content: "";
+        position: absolute;
+        width: 350px;
+        height: 350px;
+        border: 1px solid rgba(179, 138, 85, 0.08);
+        border-radius: 50%;
+        top: 80px;
+        left: -180px;
+        pointer-events: none;
+    }
+
+.service-card-premium {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 390px;
+    padding: 30px;
+    background: linear-gradient(145deg, #262321, #191817);
+    border: 1px solid rgba(179, 138, 85, 0.28);
+    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    overflow: hidden;
+}
+
+    .service-card-premium::after {
+        content: "";
+        position: absolute;
+        width: 130px;
+        height: 130px;
+        border: 1px solid rgba(179, 138, 85, 0.12);
+        border-radius: 50%;
+        right: -55px;
+        top: -55px;
+        pointer-events: none;
+    }
+
+    .service-card-premium:hover {
+        transform: translateY(-9px);
+        border-color: var(--dourado);
+        box-shadow: 0 18px 35px rgba(0, 0, 0, 0.3);
+    }
+
+.service-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(179, 138, 85, 0.2);
+}
+
+    .service-card-top .service-number {
+        font-size: 27px;
+        margin: 0;
+    }
+
+.service-label {
+    color: #9b8b75;
+    font-size: 9px;
+    letter-spacing: 3px;
+    font-weight: 600;
+}
+
+.service-card-icon {
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 25px 0 18px;
+    border: 1px solid rgba(179, 138, 85, 0.55);
+    color: var(--dourado);
+    font-family: 'Cinzel', serif;
+    font-size: 25px;
+}
+
+.service-card-premium h3 {
+    font-size: 18px;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+.service-card-premium .service-description {
+    color: #bdb3a3;
+    font-size: 12px;
+    line-height: 1.9;
+    margin-bottom: 18px;
+}
+
+.service-duration {
+    color: #a99b88;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 22px;
+}
+
+    .service-duration span {
+        color: var(--dourado);
+        font-size: 16px;
+        margin-right: 5px;
+    }
+
+.service-card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid rgba(179, 138, 85, 0.2);
+}
+
+.price-caption {
+    display: block;
+    color: #9b8b75;
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+}
+
+.service-card-bottom strong {
+    color: var(--dourado);
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+}
+
+.service-book-link {
+    color: var(--creme);
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    transition: color 0.3s;
+}
+
+    .service-book-link:hover {
+        color: var(--dourado);
+    }
+
+    .service-book-link span {
+        color: var(--dourado);
+        font-size: 17px;
+        margin-left: 4px;
+    }
+
+/* =========================================
+   DON ORTEGA - PROFISSIONAIS
+========================================= */
+
+.professionals-section {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #29201c, #1c1917);
+}
+
+.professional-card {
+    height: 100%;
+    background-color: #171615;
+    border: 1px solid rgba(179, 138, 85, 0.3);
+    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    overflow: hidden;
+}
+
+    .professional-card:hover {
+        transform: translateY(-8px);
+        border-color: var(--dourado);
+        box-shadow: 0 18px 35px rgba(0, 0, 0, 0.3);
+    }
+
+.professional-portrait {
+    height: 230px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(179, 138, 85, 0.16), transparent 65%), linear-gradient(145deg, #302820, #171615);
+    border-bottom: 1px solid rgba(179, 138, 85, 0.3);
+}
+
+.professional-monogram {
+    width: 115px;
+    height: 115px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--dourado);
+    border-radius: 50%;
+    color: var(--dourado);
+    font-family: 'Cinzel', serif;
+    font-size: 55px;
+    font-weight: 500;
+    box-shadow: 0 0 35px rgba(179, 138, 85, 0.08);
+}
+
+.professional-number {
+    position: absolute;
+    bottom: 15px;
+    left: 20px;
+    color: #b39a78;
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.professional-info {
+    padding: 25px 22px 28px;
+    text-align: center;
+}
+
+.professional-label {
+    color: var(--dourado);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 3px;
+}
+
+.professional-info h3 {
+    color: var(--creme);
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    margin: 13px 0;
+}
+
+.professional-divider {
+    width: 38px;
+    height: 2px;
+    background-color: var(--dourado);
+    margin: 15px auto;
+}
+
+.professional-info p {
+    color: #bdb3a3;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+/* =========================================
+   DON ORTEGA - AGENDAMENTO
+========================================= */
+
+.booking-section {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(rgba(69, 27, 29, 0.94), rgba(69, 27, 29, 0.96)), var(--vinho);
+}
+
+    .booking-section::before,
+    .booking-section::after {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        border: 1px solid rgba(232, 221, 200, 0.12);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .booking-section::before {
+        top: -130px;
+        left: -70px;
+    }
+
+    .booking-section::after {
+        bottom: -150px;
+        right: -60px;
+    }
+
+    .booking-section .container {
+        position: relative;
+        z-index: 1;
+    }
+
+.booking-button {
+    display: inline-block;
+    margin-top: 30px;
+    padding: 16px 30px;
+    background-color: var(--dourado);
+    color: var(--preto);
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    transition: all 0.3s ease;
+}
+
+    .booking-button:hover {
+        background-color: var(--creme);
+        color: var(--preto);
+        transform: translateY(-3px);
+    }
+
+/* =========================================
+   RESPONSIVIDADE DOS NOVOS CARDS
+========================================= */
+
+@media (max-width: 767px) {
+    .service-card-premium {
+        min-height: 350px;
+        padding: 25px;
+    }
+
+    .professional-portrait {
+        height: 200px;
+    }
+
+    .service-card-bottom strong {
+        font-size: 20px;
+    }
+
+    .service-book-link {
+        font-size: 9px;
+    }
+
+    .booking-button {
+        padding: 14px 20px;
+        font-size: 10px;
+    }
+}
+
+
+

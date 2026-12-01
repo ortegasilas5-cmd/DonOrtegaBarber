@@ -16,7 +16,6 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     )
 );
 
-
 // Configuração de autenticação e usuários
 builder.Services.AddIdentity<Usuario, IdentityRole<int>>(options =>
 {
@@ -35,6 +34,65 @@ builder.Services.AddIdentity<Usuario, IdentityRole<int>>(options =>
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// Criar funções e administrador inicial
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider
+        .GetRequiredService<RoleManager<IdentityRole<int>>>();
+
+    var userManager = scope.ServiceProvider
+        .GetRequiredService<UserManager<Usuario>>();
+
+    string[] funcoes = { "Administrador", "Gerente", "Cliente", "Comum" };
+
+    foreach (var funcao in funcoes)
+    {
+        if (!await roleManager.RoleExistsAsync(funcao))
+        {
+            await roleManager.CreateAsync(new IdentityRole<int>(funcao));
+        }
+    }
+
+    var emailAdmin = builder.Configuration["AdminInicial:Email"];
+    var senhaAdmin = builder.Configuration["AdminInicial:Senha"];
+
+    if (!string.IsNullOrWhiteSpace(emailAdmin) &&
+        !string.IsNullOrWhiteSpace(senhaAdmin))
+    {
+        var administrador = await userManager.FindByEmailAsync(emailAdmin);
+
+        if (administrador == null)
+        {
+            administrador = new Usuario
+            {
+                UserName = emailAdmin,
+                Email = emailAdmin,
+                Nome = "Administrador",
+                Status = "Ativo",
+                EmailConfirmed = true
+            };
+
+            var resultado = await userManager.CreateAsync(administrador, senhaAdmin);
+
+            if (resultado.Succeeded)
+            {
+                await userManager.AddToRoleAsync(administrador, "Administrador");
+            }
+            else
+            {
+                throw new Exception(
+                    "Erro ao criar administrador: " +
+                    string.Join("; ", resultado.Errors.Select(e => e.Description))
+                );
+            }
+        }
+        else if (!await userManager.IsInRoleAsync(administrador, "Administrador"))
+        {
+            await userManager.AddToRoleAsync(administrador, "Administrador");
+        }
+    }
+}
 
 // Configuração das requisições HTTP
 if (!app.Environment.IsDevelopment())

@@ -19,5 +19,11 @@ namespace SalaoBeleza.Models
 
         [Column(TypeName = "date")]
         public DateTime? data_nascimento { get; set; }
+
+        // Vínculo opcional com a conta de usuário
+        public int? UsuarioId { get; set; }
+
+        [ForeignKey(nameof(UsuarioId))]
+        public Usuario? Usuario { get; set; }
     }
 }

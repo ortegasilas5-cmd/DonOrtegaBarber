@@ -1,5 +1,12 @@
-﻿@{
+﻿
+@using System.Globalization
+@using SalaoBeleza.Models
+
+@{
     ViewData["Title"] = "Início";
+
+    var servicos = ViewBag.Servicos as List<Servico> ?? new List<Servico>();
+    var profissionais = ViewBag.Profissionais as List<Profissional> ?? new List<Profissional>();
 }
 
 <section class="hero-section">
@@ -8,9 +15,7 @@
     <div class="container hero-content">
         <span class="hero-overline">ESTILO • TRADIÇÃO • PERSONALIDADE</span>
 
-        <h1>
-            DON <span>ORTEGA</span>
-        </h1>
+        <h1>DON <span>ORTEGA</span></h1>
 
         <div class="hero-divider"></div>
 
@@ -57,73 +62,161 @@
 
 <section class="services-section" id="servicos">
     <div class="container">
+
         <div class="section-heading">
-            <span class="section-overline">O QUE OFERECEMOS</span>
+            <span class="section-overline">EXPERIÊNCIA E QUALIDADE</span>
             <h2>NOSSOS SERVIÇOS</h2>
             <div class="heading-line"></div>
-            <p>Tradição e cuidado em cada detalhe.</p>
+            <p>
+                Cuidado, precisão e tradição em cada atendimento.
+            </p>
         </div>
 
-        <div class="row g-4 mt-3">
+        <div class="row g-4 mt-4">
 
-            <div class="col-md-4">
-                <div class="service-card">
-                    <div class="service-number">01</div>
-                    <h3>CORTE DE CABELO</h3>
-                    <p>
-                        Cortes clássicos e modernos, realizados com
-                        técnica e atenção ao seu estilo.
-                    </p>
-                </div>
-            </div>
+            @if (servicos.Any())
+            {
+                var numero = 1;
 
-            <div class="col-md-4">
-                <div class="service-card">
-                    <div class="service-number">02</div>
-                    <h3>BARBA</h3>
-                    <p>
-                        Modelagem e acabamento para manter sua barba
-                        alinhada e bem cuidada.
-                    </p>
-                </div>
-            </div>
+                foreach (var servico in servicos)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="service-card service-card-premium">
 
-            <div class="col-md-4">
-                <div class="service-card">
-                    <div class="service-number">03</div>
-                    <h3>COMBO COMPLETO</h3>
-                    <p>
-                        A combinação de corte e barba para renovar
-                        seu visual por completo.
-                    </p>
+                            <div class="service-card-top">
+                                <span class="service-number">
+                                    @numero.ToString("00")
+                                </span>
+                                <span class="service-label">DON ORTEGA</span>
+                            </div>
+
+                            <div class="service-card-icon">
+                                <span>✦</span>
+                            </div>
+
+                            <h3>@servico.nome.ToUpper()</h3>
+
+                            <p class="service-description">
+                                Um atendimento realizado com técnica,
+                                cuidado e atenção aos detalhes.
+                            </p>
+
+                            <div class="service-duration">
+                                <span>◷</span>
+                                @servico.duracao_min minutos
+                            </div>
+
+                            <div class="service-card-bottom">
+                                <div>
+                                    <span class="price-caption">INVESTIMENTO</span>
+                                    <strong>
+                                        @servico.preco.ToString("C", CultureInfo.GetCultureInfo("pt-BR"))
+                                    </strong>
+                                </div>
+
+                                <a asp-controller="Agendamento"
+                                   asp-action="Create"
+                                   class="service-book-link">
+                                    AGENDAR <span>→</span>
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    numero++;
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center">
+                    <p>Nossos serviços estarão disponíveis em breve.</p>
                 </div>
-            </div>
+            }
 
         </div>
     </div>
 </section>
 
 <section class="professionals-section" id="profissionais">
-    <div class="container text-center">
-        <span class="section-overline">QUEM CUIDA DO SEU ESTILO</span>
-        <h2>NOSSOS PROFISSIONAIS</h2>
-        <div class="heading-line"></div>
+    <div class="container">
 
-        <p>
-            Profissionais preparados para oferecer cuidado,
-            qualidade e atenção em cada atendimento.
-        </p>
+        <div class="section-heading">
+            <span class="section-overline">QUEM CUIDA DO SEU ESTILO</span>
+            <h2>NOSSOS PROFISSIONAIS</h2>
+            <div class="heading-line"></div>
+            <p>
+                Experiência, dedicação e personalidade em cada detalhe.
+            </p>
+        </div>
+
+        <div class="row g-4 mt-4">
+
+            @if (profissionais.Any())
+            {
+                var numero = 1;
+
+                foreach (var profissional in profissionais)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="professional-card">
+
+                            <div class="professional-portrait">
+                                <div class="professional-monogram">
+                                    @profissional.nome.Substring(0, 1).ToUpper()
+                                </div>
+
+                                <span class="professional-number">
+                                    PROFISSIONAL Nº @numero.ToString("00")
+                                </span>
+                            </div>
+
+                            <div class="professional-info">
+                                <span class="professional-label">
+                                    NOSSA EQUIPE
+                                </span>
+
+                                <h3>@profissional.nome</h3>
+
+                                <div class="professional-divider"></div>
+
+                                <p>@profissional.especialidade</p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    numero++;
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center">
+                    <p>Nossa equipe estará disponível em breve.</p>
+                </div>
+            }
+
+        </div>
     </div>
 </section>
 
 <section class="booking-section" id="agendamento">
     <div class="container text-center">
+
         <span class="section-overline">SEU PRÓXIMO VISUAL COMEÇA AQUI</span>
+
         <h2>RESERVE SEU HORÁRIO</h2>
 
         <p>
-            Em breve, você poderá escolher seu serviço,
-            profissional e horário diretamente pelo nosso site.
+            Escolha seu serviço, seu profissional e encontre
+            o melhor horário para renovar seu estilo.
         </p>
+
+        <a asp-controller="Agendamento"
+           asp-action="Create"
+           class="booking-button">
+            AGENDAR MEU HORÁRIO →
+        </a>
+
     </div>
 </section>

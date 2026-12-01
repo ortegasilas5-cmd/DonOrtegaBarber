@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SalaoBeleza.Data;
@@ -15,7 +16,7 @@ namespace SalaoBeleza.Controllers
             _context = context;
         }
 
-        // Listar serviços
+        // Listar serviços - acesso público
         public async Task<IActionResult> Index()
         {
             var servicos = await _context.Servicos.ToListAsync();
@@ -24,6 +25,7 @@ namespace SalaoBeleza.Controllers
         }
 
         // Abrir formulário de cadastro
+        [Authorize(Roles = "Administrador")]
         public IActionResult Create()
         {
             return View();
@@ -32,6 +34,7 @@ namespace SalaoBeleza.Controllers
         // Salvar novo serviço
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Create(Servico servico)
         {
             if (ModelState.IsValid)
@@ -46,6 +49,7 @@ namespace SalaoBeleza.Controllers
         }
 
         // Abrir formulário de edição
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -64,9 +68,9 @@ namespace SalaoBeleza.Controllers
         }
 
         // Salvar alterações
-
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Edit(int id, Servico servico)
         {
             if (id != servico.id_servico)
@@ -95,8 +99,8 @@ namespace SalaoBeleza.Controllers
             return View(servico);
         }
 
-
         // Confirmar exclusão
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -118,6 +122,7 @@ namespace SalaoBeleza.Controllers
         // Excluir serviço
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var servico = await _context.Servicos.FindAsync(id);

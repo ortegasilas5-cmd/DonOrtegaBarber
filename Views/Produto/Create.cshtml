@@ -1,0 +1,106 @@
+﻿
+@model SalaoBeleza.Models.Produto
+
+@{
+    ViewData["Title"] = "Cadastrar Produto";
+}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h1 class="fw-bold">Cadastrar Produto</h1>
+        <p class="text-muted">
+            Adicione um novo produto ao estoque da barbearia.
+        </p>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <form asp-action="Create" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="nome" class="form-label">
+                        Nome do produto
+                    </label>
+
+                    <input asp-for="nome"
+                           class="form-control"
+                           placeholder="Ex.: Pomada modeladora" />
+
+                    <span asp-validation-for="nome"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="marca" class="form-label">
+                        Marca
+                    </label>
+
+                    <input asp-for="marca"
+                           class="form-control"
+                           placeholder="Ex.: Barba Forte" />
+
+                    <span asp-validation-for="marca"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="preco" class="form-label">
+                        Preço (R$)
+                    </label>
+
+                    <input asp-for="preco"
+                           type="number"
+                           step="0.01"
+                           min="0"
+                           class="form-control"
+                           placeholder="Ex.: 49.90" />
+
+                    <span asp-validation-for="preco"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="estoque" class="form-label">
+                        Quantidade em estoque
+                    </label>
+
+                    <input asp-for="estoque"
+                           type="number"
+                           min="0"
+                           class="form-control"
+                           placeholder="Ex.: 20" />
+
+                    <span asp-validation-for="estoque"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap">
+
+                    <button type="submit" class="btn btn-dark">
+                        Cadastrar Produto
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

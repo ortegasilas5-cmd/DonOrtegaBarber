@@ -1,15 +1,17 @@
-﻿@model SalaoBeleza.Models.Agendamento
+﻿
+@model SalaoBeleza.Models.Agendamento
 
 @{
-    ViewData["Title"] = "Excluir Agendamento";
+    ViewData["Title"] = "Cancelar Agendamento";
 }
 
 <div class="container mt-4">
 
-    <h2>Excluir Agendamento</h2>
+    <h2>Cancelar Agendamento</h2>
 
     <div class="alert alert-warning mt-3">
-        Tem certeza de que deseja excluir este agendamento?
+        Tem certeza de que deseja cancelar este agendamento?
+        O registro será mantido no histórico.
     </div>
 
     <div class="card shadow-sm">
@@ -36,19 +38,32 @@
 
             </dl>
 
-            <form asp-action="Delete" method="post">
+            @if (Model.status != "cancelado")
+            {
+                <form asp-action="Delete" method="post">
 
-                <input type="hidden" asp-for="id_agendamento" />
+                    <input type="hidden" asp-for="id_agendamento" />
 
-                <button type="submit" class="btn btn-danger">
-                    Confirmar Exclusão
-                </button>
+                    <button type="submit" class="btn btn-danger">
+                        Confirmar Cancelamento
+                    </button>
 
-                <a asp-action="Index" class="btn btn-secondary">
-                    Cancelar
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Voltar
+                    </a>
+
+                </form>
+            }
+            else
+            {
+                <div class="alert alert-secondary mb-0">
+                    Este agendamento já está cancelado.
+                </div>
+
+                <a asp-action="Index" class="btn btn-secondary mt-3">
+                    Voltar
                 </a>
-
-            </form>
+            }
 
         </div>
     </div>

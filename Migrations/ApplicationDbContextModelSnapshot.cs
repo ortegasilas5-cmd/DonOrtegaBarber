@@ -198,6 +198,9 @@ namespace SalaoBeleza.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("id_cliente"));
 
+                    b.Property<int?>("UsuarioId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("data_nascimento")
                         .HasColumnType("date");
 
@@ -211,6 +214,8 @@ namespace SalaoBeleza.Migrations
                         .HasColumnType("varchar(15)");
 
                     b.HasKey("id_cliente");
+
+                    b.HasIndex("UsuarioId");
 
                     b.ToTable("Cliente");
                 });
@@ -451,6 +456,15 @@ namespace SalaoBeleza.Migrations
                     b.Navigation("Profissional");
 
                     b.Navigation("Servico");
+                });
+
+            modelBuilder.Entity("SalaoBeleza.Models.Cliente", b =>
+                {
+                    b.HasOne("SalaoBeleza.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId");
+
+                    b.Navigation("Usuario");
                 });
 #pragma warning restore 612, 618
         }

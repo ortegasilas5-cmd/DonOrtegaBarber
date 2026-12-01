@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SalaoBeleza.Data;
@@ -6,6 +7,7 @@ using SalaoBeleza.Models;
 
 namespace SalaoBeleza.Controllers
 {
+    [Authorize(Roles = "Administrador")]
     public class ProfissionalController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -94,8 +96,6 @@ namespace SalaoBeleza.Controllers
             return View(profissional);
         }
 
-
-
         // Visualizar detalhes do profissional
         public async Task<IActionResult> Details(int? id)
         {
@@ -114,7 +114,6 @@ namespace SalaoBeleza.Controllers
 
             return View(profissional);
         }
-
 
         // Confirmar exclusão
         public async Task<IActionResult> Delete(int? id)

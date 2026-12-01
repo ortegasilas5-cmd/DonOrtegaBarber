@@ -1,0 +1,72 @@
+﻿
+@model SalaoBeleza.Models.Produto
+
+@{
+    ViewData["Title"] = "Excluir Produto";
+}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h1 class="fw-bold">Excluir Produto</h1>
+        <p class="text-muted">
+            Confira as informações antes de confirmar a exclusão.
+        </p>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <div class="alert alert-warning">
+                <strong>Atenção!</strong>
+                Essa ação removerá permanentemente o produto do sistema.
+            </div>
+
+            <h5 class="fw-bold mb-3">
+                Dados do produto
+            </h5>
+
+            <dl class="row">
+
+                <dt class="col-sm-3">Código</dt>
+                <dd class="col-sm-9">@Model.id_produto</dd>
+
+                <dt class="col-sm-3">Nome</dt>
+                <dd class="col-sm-9">@Model.nome</dd>
+
+                <dt class="col-sm-3">Marca</dt>
+                <dd class="col-sm-9">
+                    @(string.IsNullOrWhiteSpace(Model.marca)
+                        ? "Não informada"
+                        : Model.marca)
+                </dd>
+
+                <dt class="col-sm-3">Preço</dt>
+                <dd class="col-sm-9">@Model.preco.ToString("C2")</dd>
+
+                <dt class="col-sm-3">Estoque</dt>
+                <dd class="col-sm-9">@Model.estoque unidades</dd>
+
+            </dl>
+
+            <hr />
+
+            <form asp-action="Delete"
+                  asp-route-id="@Model.id_produto"
+                  method="post">
+
+                <button type="submit" class="btn btn-danger">
+                    Confirmar Exclusão
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>

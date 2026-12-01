@@ -1,7 +1,12 @@
-﻿@model IEnumerable<SalaoBeleza.Models.Agendamento>
+﻿
+@model IEnumerable<SalaoBeleza.Models.Agendamento>
 
 @{
     ViewData["Title"] = "Agendamentos";
+
+    bool usuarioAdministrativo =
+        User.IsInRole("Administrador") ||
+        User.IsInRole("Gerente");
 }
 
 <div class="container mt-4">
@@ -54,28 +59,52 @@
                             <td>@item.Servico?.nome</td>
 
                             <td>
-                                @item.status
+                                @if (item.status == "agendado")
+                                {
+                                    <span class="badge bg-primary">Agendado</span>
+                                }
+                                else if (item.status == "concluido")
+                                {
+                                    <span class="badge bg-success">Concluído</span>
+                                }
+                                else if (item.status == "cancelado")
+                                {
+                                    <span class="badge bg-danger">Cancelado</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">@item.status</span>
+                                }
                             </td>
 
                             <td>
-                                <div class="d-flex gap-1">
+                                <div class="d-flex gap-1 flex-wrap">
+
                                     <a asp-action="Details"
                                        asp-route-id="@item.id_agendamento"
                                        class="btn btn-sm btn-info">
                                         Detalhes
                                     </a>
 
-                                    <a asp-action="Edit"
-                                       asp-route-id="@item.id_agendamento"
-                                       class="btn btn-sm btn-warning">
-                                        Editar
-                                    </a>
+                                    @if (usuarioAdministrativo ||
+                                         item.status != "cancelado")
+                                    {
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.id_agendamento"
+                                           class="btn btn-sm btn-warning">
+                                            Editar
+                                        </a>
+                                    }
 
-                                    <a asp-action="Delete"
-                                       asp-route-id="@item.id_agendamento"
-                                       class="btn btn-sm btn-danger">
-                                        Excluir
-                                    </a>
+                                    @if (item.status != "cancelado")
+                                    {
+                                        <a asp-action="Delete"
+                                           asp-route-id="@item.id_agendamento"
+                                           class="btn btn-sm btn-danger">
+                                            Cancelar
+                                        </a>
+                                    }
+
                                 </div>
                             </td>
                         </tr>

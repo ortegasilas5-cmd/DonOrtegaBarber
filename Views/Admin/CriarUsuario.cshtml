@@ -1,0 +1,100 @@
+﻿
+@model SalaoBeleza.Models.CriarUsuarioAdminViewModel
+
+@{
+    ViewData["Title"] = "Criar usuário";
+}
+
+<div class="container mt-5 mb-5">
+
+    <h1 class="mb-2">Criar novo usuário</h1>
+
+    <p class="text-muted mb-4">
+        Cadastre novos gerentes ou administradores do sistema.
+    </p>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <form asp-controller="Admin"
+                  asp-action="CriarUsuario"
+                  method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Nome" class="form-label">
+                        Nome completo
+                    </label>
+                    <input asp-for="Nome" class="form-control" />
+                    <span asp-validation-for="Nome"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label">
+                        E-mail
+                    </label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Senha" class="form-label">
+                        Senha
+                    </label>
+                    <input asp-for="Senha" class="form-control" />
+                    <span asp-validation-for="Senha"
+                          class="text-danger"></span>
+                    <small class="text-muted">
+                        Mínimo de 8 caracteres, incluindo letra maiúscula,
+                        minúscula e número.
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ConfirmarSenha" class="form-label">
+                        Confirmar senha
+                    </label>
+                    <input asp-for="ConfirmarSenha" class="form-control" />
+                    <span asp-validation-for="ConfirmarSenha"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Funcao" class="form-label">
+                        Função do usuário
+                    </label>
+
+                    <select asp-for="Funcao" class="form-select">
+                        <option value="Gerente">Gerente</option>
+                        <option value="Administrador">Administrador</option>
+                    </select>
+
+                    <span asp-validation-for="Funcao"
+                          class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-dark">
+                    Criar usuário
+                </button>
+
+                <a asp-controller="Admin"
+                   asp-action="Index"
+                   class="btn btn-secondary ms-2">
+                    Voltar
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
