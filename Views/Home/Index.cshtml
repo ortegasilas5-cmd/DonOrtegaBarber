@@ -1,5 +1,4 @@
-﻿
-@using System.Globalization
+﻿@using System.Globalization
 @using SalaoBeleza.Models
 
 @{
@@ -80,13 +79,31 @@
 
                 foreach (var servico in servicos)
                 {
+                    var imagemServico = servico.nome.Trim().ToLowerInvariant() switch
+                    {
+                        "corte masculino" => "~/images/servicos/cortemfoto.jpg",
+                        "barba" => "~/images/servicos/barbafoto.jpg",
+                        "corte + barba" => "~/images/servicos/corte_barbafoto.jpg",
+                        _ => null
+                    };
+
                     <div class="col-md-6 col-lg-4">
                         <div class="service-card service-card-premium">
+
+                            @if (imagemServico != null)
+                            {
+                                <div class="service-card-image">
+                                    <img src="@Url.Content(imagemServico)"
+                                         alt="@servico.nome - Don Ortega Barber Shop"
+                                         loading="lazy" />
+                                </div>
+                            }
 
                             <div class="service-card-top">
                                 <span class="service-number">
                                     @numero.ToString("00")
                                 </span>
+
                                 <span class="service-label">DON ORTEGA</span>
                             </div>
 
@@ -109,6 +126,7 @@
                             <div class="service-card-bottom">
                                 <div>
                                     <span class="price-caption">INVESTIMENTO</span>
+
                                     <strong>
                                         @servico.preco.ToString("C", CultureInfo.GetCultureInfo("pt-BR"))
                                     </strong>
@@ -138,6 +156,7 @@
     </div>
 </section>
 
+
 <section class="professionals-section" id="profissionais">
     <div class="container">
 
@@ -158,17 +177,36 @@
 
                 foreach (var profissional in profissionais)
                 {
+                    var imagemProfissional = numero switch
+                    {
+                        1 => "~/images/profissionais/barbeiro.jpg",
+                        2 => "~/images/profissionais/barbeiro2.jpg",
+                        _ => null
+                    };
+
                     <div class="col-md-6 col-lg-4">
                         <div class="professional-card">
 
                             <div class="professional-portrait">
-                                <div class="professional-monogram">
-                                    @profissional.nome.Substring(0, 1).ToUpper()
-                                </div>
+
+                                @if (imagemProfissional != null)
+                                {
+                                    <img src="@Url.Content(imagemProfissional)"
+                                         alt="@profissional.nome - Don Ortega Barber Shop"
+                                         class="professional-photo"
+                                         loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="professional-monogram">
+                                        @profissional.nome.Substring(0, 1).ToUpper()
+                                    </div>
+                                }
 
                                 <span class="professional-number">
                                     PROFISSIONAL Nº @numero.ToString("00")
                                 </span>
+
                             </div>
 
                             <div class="professional-info">
@@ -199,6 +237,7 @@
         </div>
     </div>
 </section>
+
 
 <section class="booking-section" id="agendamento">
     <div class="container text-center">
